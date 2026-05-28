@@ -1,0 +1,32 @@
+[project]
+name = "obsidian-ai-assistant"
+version = "0.1.0"
+description = "Modular AI assistant with Obsidian memory integration and local Whisper transcription."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "typer>=0.9.0",
+  "python-dotenv>=1.0.0",
+  "cryptography>=41.0.0",
+  "numpy>=1.26.0",
+  "sentence-transformers>=2.2.2",
+  "openai>=1.0.0",
+  "python-telegram-bot>=20.0",
+  "watchdog>=3.0.0",
+  "faster-whisper>=1.0.0",
+]
+
+[project.optional-dependencies]
+local = [
+  "sentence-transformers>=2.2.2",
+  "faster-whisper>=1.0.0",
+]
+
+dynamic = ["typer"]
+
+[tool.setuptools]
+packages = ["obsidian_assistant"]
+
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
