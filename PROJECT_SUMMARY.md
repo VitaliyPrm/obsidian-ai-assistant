@@ -14,7 +14,8 @@
 | **PrecommitAgent** | `.pre-commit-config.yaml`: ruff, ruff-format, mypy, pytest |
 | **DialogAgent** | История диалогов по `chat_id`, `MAX_HISTORY=10`, команда `/clear`, интеграция в `/chat` |
 | **SearchAgent** | Фильтры поиска (`--block`, `--theme`) в `/search` и CLI, `SearchFilters` dataclass |
-| **DevEx** | Git-репозиторий инициализирован, 7 коммитов, tag `v0.2.0` |
+| **BatchAgent** | CLI-команда `transcribe-batch` для пакетной транскрибации аудио с сохранением в `.txt` |
+| **DevEx** | Git-репозиторий инициализирован, 9 коммитов, tag `v0.2.0` |
 
 **Качество кода:**
 - mypy: 0 ошибок
@@ -243,7 +244,7 @@ python -m obsidian_assistant.cli transcribe audio.ogg
 ### Приоритет 2: Волна 2 (Новый Функционал)
 - [x] **DialogAgent**: История диалогов и контекст (команда `/clear`, MAX_HISTORY=10)
 - [x] **SearchAgent**: Расширенный поиск с фильтрами (`--block`, `--theme`)
-- [ ] **BatchAgent**: Пакетная обработка аудио
+- [x] **BatchAgent**: Пакетная обработка аудио (`transcribe-batch` CLI)
 
 ### Приоритет 3: Волна 5 (Деплой — параллельно)
 - [ ] **DockerAgent**: Docker контейнеризация
