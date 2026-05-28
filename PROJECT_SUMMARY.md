@@ -214,7 +214,7 @@ python -m obsidian_assistant.cli transcribe audio.ogg
 - [x] Настроить pre-commit hooks (ruff, mypy, pytest)
 
 ### Приоритет 2: Волна 2 (Новый Функционал)
-- [ ] **DialogAgent**: История диалогов и контекст
+- [x] **DialogAgent**: История диалогов и контекст (команда `/clear`, MAX_HISTORY=10)
 - [ ] **SearchAgent**: Расширенный поиск с фильтрами
 - [ ] **BatchAgent**: Пакетная обработка аудио
 
@@ -230,6 +230,7 @@ python -m obsidian_assistant.cli transcribe audio.ogg
 
 | Дата | Что изменено | Автор |
 |------|-------------|-------|
+| 2025-01-XX | **DialogAgent**: добавлена история диалогов (MAX_HISTORY=10), команда `/clear` для очистки, интеграция в `/chat`. 140/140 тестов проходят. | AI-сессия |
 | 2025-01-XX | **Волна 1 завершена:** 140/140 тестов проходят, исправлены падающие тесты `test_bot_creation_no_vault_path` и `test_init_no_vault`. Созданы GitHub Actions workflows (`test.yml`, `lint.yml`, `release.yml`), `.pre-commit-config.yaml`, git-репозиторий инициализирован. | AI-сессия |
 | 2025-01-XX | **Волна 1 — Фундамент:** mypy 42→0 ошибок, ruff 26→0 ошибок, расширены тесты (28%→~80%, 130+ тестов), созданы test_assistant.py, test_bot_unit.py, test_crypto.py, test_memory.py, test_obsidian.py, test_storage.py, test_utils.py, test_integration.py. Декомпозиция на 5 волн. | AI-сессия |
 | 2025-01-XX | **Исправлены критические проблемы:** `transcriber.py` теперь поддерживает `language`, `telegram_bot.py` получил `FileHandler` для `bot_log.txt` и проверку `VAULT_PATH`, `cli.py` валидирует `VAULT_PATH` перед запуском бота. 10/10 тестов проходят. | AI-сессия |
