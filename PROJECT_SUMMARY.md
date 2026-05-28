@@ -13,7 +13,8 @@
 | **CICDAgent** | GitHub Actions: `test.yml` (Python 3.11–3.13), `lint.yml` (ruff+mypy), `release.yml` (PyPI auto-deploy) |
 | **PrecommitAgent** | `.pre-commit-config.yaml`: ruff, ruff-format, mypy, pytest |
 | **DialogAgent** | История диалогов по `chat_id`, `MAX_HISTORY=10`, команда `/clear`, интеграция в `/chat` |
-| **DevEx** | Git-репозиторий инициализирован, 5 коммитов, tag `v0.2.0` |
+| **SearchAgent** | Фильтры поиска (`--block`, `--theme`) в `/search` и CLI, `SearchFilters` dataclass |
+| **DevEx** | Git-репозиторий инициализирован, 7 коммитов, tag `v0.2.0` |
 
 **Качество кода:**
 - mypy: 0 ошибок
@@ -241,7 +242,7 @@ python -m obsidian_assistant.cli transcribe audio.ogg
 
 ### Приоритет 2: Волна 2 (Новый Функционал)
 - [x] **DialogAgent**: История диалогов и контекст (команда `/clear`, MAX_HISTORY=10)
-- [ ] **SearchAgent**: Расширенный поиск с фильтрами
+- [x] **SearchAgent**: Расширенный поиск с фильтрами (`--block`, `--theme`)
 - [ ] **BatchAgent**: Пакетная обработка аудио
 
 ### Приоритет 3: Волна 5 (Деплой — параллельно)
