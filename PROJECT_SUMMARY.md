@@ -1,6 +1,6 @@
 # 📊 Состояние проекта: Obsidian AI Assistant
 **Дата обновления:** 2025-01-XX (текущая сессия)  
-**Статус:** 🔄 Волна 1 (Фундамент): типизация исправлена, тесты расширены до ~80% покрытия. CI/CD не начат.
+**Статус:** ✅ Волна 1 (Фундамент) завершена: 140/140 тестов проходят, CI/CD настроен, pre-commit hooks созданы.
 
 ---
 
@@ -205,13 +205,13 @@ python -m obsidian_assistant.cli transcribe audio.ogg
 
 ## 🚀 План на следующую сессию
 
-### Приоритет 1: Завершение Волны 1 (Фундамент)
-- [ ] Исправить оставшиеся 3-4 падающих теста
-- [ ] **CICDAgent**: Создать GitHub Actions workflows
+### Приоритет 1: Завершение Волны 1 (Фундамент) ✅
+- [x] Исправить оставшиеся падающие тесты (140/140 проходят)
+- [x] **CICDAgent**: Создать GitHub Actions workflows
   - `test.yml` — запуск тестов на push/PR
   - `lint.yml` — mypy + ruff проверки
   - `release.yml` — автоматический PyPI деплой на tag
-- [ ] Настроить pre-commit hooks (ruff, mypy, pytest)
+- [x] Настроить pre-commit hooks (ruff, mypy, pytest)
 
 ### Приоритет 2: Волна 2 (Новый Функционал)
 - [ ] **DialogAgent**: История диалогов и контекст
@@ -230,6 +230,7 @@ python -m obsidian_assistant.cli transcribe audio.ogg
 
 | Дата | Что изменено | Автор |
 |------|-------------|-------|
+| 2025-01-XX | **Волна 1 завершена:** 140/140 тестов проходят, исправлены падающие тесты `test_bot_creation_no_vault_path` и `test_init_no_vault`. Созданы GitHub Actions workflows (`test.yml`, `lint.yml`, `release.yml`), `.pre-commit-config.yaml`, git-репозиторий инициализирован. | AI-сессия |
 | 2025-01-XX | **Волна 1 — Фундамент:** mypy 42→0 ошибок, ruff 26→0 ошибок, расширены тесты (28%→~80%, 130+ тестов), созданы test_assistant.py, test_bot_unit.py, test_crypto.py, test_memory.py, test_obsidian.py, test_storage.py, test_utils.py, test_integration.py. Декомпозиция на 5 волн. | AI-сессия |
 | 2025-01-XX | **Исправлены критические проблемы:** `transcriber.py` теперь поддерживает `language`, `telegram_bot.py` получил `FileHandler` для `bot_log.txt` и проверку `VAULT_PATH`, `cli.py` валидирует `VAULT_PATH` перед запуском бота. 10/10 тестов проходят. | AI-сессия |
 | 2025-01-XX | Исправлены импорты после переноса пакета из `obsidian_ai_assistant` → `obsidian_assistant`. Расширен `config.py`. Обновлён `cli.py`. Исправлены тесты. | AI-сессия |
