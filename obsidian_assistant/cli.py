@@ -154,5 +154,47 @@ def transcribe(audio_path: str) -> None:
         raise typer.Exit(1)
 
 
+@app.command()
+def transcribe_batch(
+    directory: str = typer.Option(..., help="Директория с аудиофайлами"),
+    output: str | None = typer.Option(
+        None, help="Директория для сохранения .txt файлов"
+    ),
+    model: str = typer.Option("small", help="Размер модели Whisper"),
+    language: str = typer.Option("multilingual", help="Язык речи"),
+    pattern: str = typer.Option("*.ogg", help="Шаблон поиска файлов"),
+) -> None:
+    """
+    Пакетная транскрибация всех аудиофайлов в директории.
+
+    Пример:
+        python -m obsidian_assistant.cli transcribe-batch --directory ./audio --output ./transcripts
+    """
+    from pathlib import Path
+
+    from obsidian_assistant.transcriber import transcribe_batch
+
+    dir_path = Path(directory)
+    if not dir_path.exists():
+        logger.error(f"Директория не существует: {directory}")
+        raise typer.Exit(1)
+
+    output_path = Path(output) if output else None
+    logger.info(f"Пакетная транскрибация: {directory}")
+    logger.info(f"Модель: {model}, Язык: {language}, Шаблон: {pattern}")
+
+    results = transcribe_batch(dir_path, model, language, pattern, output_path)
+
+    success = sum(1 for r in results if r["status"] == "success")
+    failed = len(results) - success
+
+    print(f"\n📊 Результаты: {success} успешно, {failed} ошибок")
+    if failed:
+        print("\nОшибки:")
+        for r in results:
+            if r["status"] != "success":
+                print(f"  {r['file']}: {r['status']}")
+
+
 if __name__ == "__main__":
     app()
