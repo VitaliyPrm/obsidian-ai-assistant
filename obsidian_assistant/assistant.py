@@ -40,7 +40,11 @@ class Assistant:
             self.sync(force=False)
 
     def sync(self, force: bool = False) -> None:
-        logger.debug("Starting sync: force=%s, current_index_size=%d", force, len(self.memory.index))
+        logger.debug(
+            "Starting sync: force=%s, current_index_size=%d",
+            force,
+            len(self.memory.index),
+        )
         if force or not self.memory.index:
             try:
                 self.memory.sync()
@@ -50,8 +54,13 @@ class Assistant:
                 raise
 
     def add_memory(self, block: str, theme: str, title: str, content: str) -> Path:
-        logger.debug("Adding memory: block=%s, theme=%s, title=%s, content_len=%d", 
-                    block, theme, title, len(content))
+        logger.debug(
+            "Adding memory: block=%s, theme=%s, title=%s, content_len=%d",
+            block,
+            theme,
+            title,
+            len(content),
+        )
         try:
             note_path = self.memory.add_memory(block, theme, title, content)
             if self.store:
@@ -75,19 +84,32 @@ class Assistant:
     def list_blocks(self) -> dict[str, set[str]]:
         return self.memory.list_blocks()
 
-    def chat(self, prompt: str, top_k: int = 3, save_dialog: bool = True) -> str:
-        logger.debug("Starting chat: prompt_len=%d, top_k=%d, save_dialog=%s", 
-                    len(prompt), top_k, save_dialog)
+    def chat(
+        self,
+        prompt: str,
+        top_k: int = 3,
+        save_dialog: bool = True,
+        history: list[dict[str, str]] | None = None,
+    ) -> str:
+        logger.debug(
+            "Starting chat: prompt_len=%d, top_k=%d, save_dialog=%s, history_len=%d",
+            len(prompt),
+            top_k,
+            save_dialog,
+            len(history) if history else 0,
+        )
         try:
             self.sync()
             context_entries = self.search(prompt, top_k=top_k)
             logger.debug("Chat context retrieved: %d entries", len(context_entries))
-            
-            prompt_with_context = self._build_chat_prompt(prompt, context_entries)
+
+            prompt_with_context = self._build_chat_prompt(
+                prompt, context_entries, history
+            )
             logger.debug("Generating response...")
             response = self.text_model.generate(prompt_with_context)
             logger.debug("Response generated: %d chars", len(response))
-            
+
             if save_dialog:
                 title = prompt[:80].strip().replace("\n", " ")
                 title = title if title else "Chat message"
@@ -104,7 +126,10 @@ class Assistant:
             raise
 
     def _build_chat_prompt(
-        self, prompt: str, context_entries: Iterable[MemoryEntry]
+        self,
+        prompt: str,
+        context_entries: Iterable[MemoryEntry],
+        history: list[dict[str, str]] | None = None,
     ) -> str:
         sections = ["You are an autonomous assistant with access to personal memory."]
         if context_entries:
@@ -113,6 +138,12 @@ class Assistant:
                 sections.append(
                     f"- [{entry.block}/{entry.theme}/{entry.title}] {entry.content}"
                 )
+        if history:
+            sections.append("\nRecent conversation:")
+            for msg in history:
+                role = msg.get("role", "user").capitalize()
+                content = msg.get("content", "")
+                sections.append(f"{role}: {content}")
         sections.append("\nUser request:")
         sections.append(prompt)
         return "\n".join(sections)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import tempfile
+from collections import defaultdict
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -38,6 +39,7 @@ class TelegramAssistantBot:
 
     DEFAULT_BLOCK = "Telegram"
     DEFAULT_THEME = "Inbox"
+    MAX_HISTORY = 10
 
     def __init__(self, config: AppConfig) -> None:
         self.config = config
@@ -45,6 +47,7 @@ class TelegramAssistantBot:
         self.allowed_chat_ids = config.allowed_chat_ids
         self.application: Application | None = None
         self._assistant: Assistant | None = None
+        self._history: dict[int, list[dict[str, str]]] = defaultdict(list)
 
         # Проверяем, что VAULT_PATH задан
         if config.vault_path is None:
@@ -83,6 +86,20 @@ class TelegramAssistantBot:
         if not self.allowed_chat_ids:
             return True
         return chat_id in self.allowed_chat_ids
+
+    def _get_history(self, chat_id: int) -> list[dict[str, str]]:
+        """Возвращает историю диалога для chat_id."""
+        return list(self._history.get(chat_id, []))
+
+    def _add_to_history(self, chat_id: int, role: str, content: str) -> None:
+        """Добавляет сообщение в историю диалога."""
+        self._history[chat_id].append({"role": role, "content": content})
+        if len(self._history[chat_id]) > self.MAX_HISTORY * 2:
+            self._history[chat_id] = self._history[chat_id][-self.MAX_HISTORY * 2 :]
+
+    def _clear_history(self, chat_id: int) -> None:
+        """Очищает историю диалога."""
+        self._history.pop(chat_id, None)
 
     async def _authorize(self, update: Update) -> bool:
         """Проверяет авторизацию и отправляет сообщение при отказе."""
@@ -127,6 +144,7 @@ class TelegramAssistantBot:
             "/help — это сообщение\n"
             "/search <запрос> — поиск по памяти\n"
             "/chat <вопрос> — чат с контекстом из памяти\n"
+            "/clear — очистить историю диалога\n"
             "/status — статус памяти\n"
             "/new <текст> — быстрое создание заметки\n\n"
             "💡 Просто отправь текст или голосовое сообщение — "
@@ -201,7 +219,7 @@ class TelegramAssistantBot:
         """Обработчик команды /chat."""
         if not await self._authorize(update):
             return
-        if update.message is None:
+        if update.message is None or update.effective_chat is None:
             return
 
         args = context.args or []
@@ -218,13 +236,31 @@ class TelegramAssistantBot:
             )
             return
 
+        chat_id = update.effective_chat.id
+        history = self._get_history(chat_id)
+
         try:
             await update.message.reply_text("🤔 Думаю...")
-            response = self.assistant.chat(prompt, save_dialog=True)
+            response = self.assistant.chat(prompt, save_dialog=True, history=history)
+            self._add_to_history(chat_id, "user", prompt)
+            self._add_to_history(chat_id, "assistant", response)
             await update.message.reply_text(f"🤖 {response}")
         except Exception as e:
             logger.error(f"Ошибка чата: {e}", exc_info=True)
             await update.message.reply_text(f"❌ Ошибка: {e}")
+
+    async def clear_history(
+        self, update: Update, context: ContextTypes.DEFAULT_TYPE
+    ) -> None:
+        """Обработчик команды /clear — очищает историю диалога."""
+        if not await self._authorize(update):
+            return
+        if update.message is None or update.effective_chat is None:
+            return
+
+        chat_id = update.effective_chat.id
+        self._clear_history(chat_id)
+        await update.message.reply_text("🗑️ История диалога очищена.")
 
     async def create_note(
         self, update: Update, context: ContextTypes.DEFAULT_TYPE
@@ -345,6 +381,7 @@ class TelegramAssistantBot:
         self.application.add_handler(CommandHandler("status", self.status))
         self.application.add_handler(CommandHandler("search", self.search))
         self.application.add_handler(CommandHandler("chat", self.chat))
+        self.application.add_handler(CommandHandler("clear", self.clear_history))
         self.application.add_handler(CommandHandler("new", self.create_note))
 
         # Сообщения
