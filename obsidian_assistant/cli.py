@@ -71,17 +71,28 @@ def sync() -> None:
 
 
 @app.command()
-def search(query: str) -> None:
-    """Ищет по памяти."""
+def search(
+    query: str,
+    block: str | None = typer.Option(None, help="Фильтр по блоку"),
+    theme: str | None = typer.Option(None, help="Фильтр по теме"),
+) -> None:
+    """Ищет по памяти с опциональными фильтрами."""
     from obsidian_assistant.assistant import Assistant
+    from obsidian_assistant.memory import SearchFilters
 
     config = _load_config()
     assistant = Assistant(config)
-    results = assistant.search(query)
+    filters = SearchFilters(block=block, theme=theme)
+    results = assistant.search(query, filters=filters)
     if not results:
         print("Ничего не найдено.")
         return
-    print(f"\n🔍 Найдено {len(results)} результатов:\n")
+    filter_info = ""
+    if block:
+        filter_info += f" [блок: {block}]"
+    if theme:
+        filter_info += f" [тема: {theme}]"
+    print(f"\n🔍 Найдено {len(results)} результатов{filter_info}:\n")
     for entry in results:
         print(f"  [{entry.block}/{entry.theme}] {entry.title}")
         print(f"  {entry.content[:200]}...\n")

@@ -8,7 +8,7 @@ from .config import AppConfig
 from .crypto import FileCipher
 from .models import get_embeddings_adapter, get_text_model_adapter
 from .obsidian import ObsidianVault
-from .memory import MemoryEntry, MemoryManager
+from .memory import MemoryEntry, MemoryManager, SearchFilters
 from .storage import EncryptedMemoryStore
 
 logger = logging.getLogger(__name__)
@@ -71,10 +71,15 @@ class Assistant:
             logger.error("Failed to add memory: %s", e, exc_info=True)
             raise
 
-    def search(self, query: str, top_k: int = 5) -> list[MemoryEntry]:
-        logger.debug("Searching: query=%s, top_k=%d", query, top_k)
+    def search(
+        self,
+        query: str,
+        top_k: int = 5,
+        filters: "SearchFilters | None" = None,
+    ) -> list[MemoryEntry]:
+        logger.debug("Searching: query=%s, top_k=%d, filters=%s", query, top_k, filters)
         try:
-            results = self.memory.search(query, top_k=top_k)
+            results = self.memory.search(query, top_k=top_k, filters=filters)
             logger.debug("Search returned %d results", len(results))
             return results
         except Exception as e:

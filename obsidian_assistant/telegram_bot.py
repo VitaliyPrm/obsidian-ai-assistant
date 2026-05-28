@@ -142,7 +142,7 @@ class TelegramAssistantBot:
             "📋 Доступные команды:\n\n"
             "/start — приветствие\n"
             "/help — это сообщение\n"
-            "/search <запрос> — поиск по памяти\n"
+            "/search <запрос> [--block <блок>] [--theme <тема>] — поиск по памяти\n"
             "/chat <вопрос> — чат с контекстом из памяти\n"
             "/clear — очистить историю диалога\n"
             "/status — статус памяти\n"
@@ -182,21 +182,53 @@ class TelegramAssistantBot:
             await update.message.reply_text(f"❌ Ошибка: {e}")
 
     async def search(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-        """Обработчик команды /search."""
+        """Обработчик команды /search с поддержкой фильтров."""
         if not await self._authorize(update):
             return
         if update.message is None:
             return
 
         args = context.args or []
-        query = " ".join(args)
-        if not query:
-            await update.message.reply_text("🔍 Укажи запрос: /search <текст>")
+        if not args:
+            await update.message.reply_text(
+                "🔍 Укажи запрос: /search <текст> [--block <блок>] [--theme <тема>]"
+            )
             return
 
+        # Парсим аргументы
+        query_parts: list[str] = []
+        block_filter: str | None = None
+        theme_filter: str | None = None
+        i = 0
+        while i < len(args):
+            if args[i] == "--block" and i + 1 < len(args):
+                block_filter = args[i + 1]
+                i += 2
+            elif args[i] == "--theme" and i + 1 < len(args):
+                theme_filter = args[i + 1]
+                i += 2
+            else:
+                query_parts.append(args[i])
+                i += 1
+
+        query = " ".join(query_parts)
+        if not query:
+            await update.message.reply_text("🔍 Укажи запрос для поиска.")
+            return
+
+        from obsidian_assistant.memory import SearchFilters
+
+        filters = SearchFilters(block=block_filter, theme=theme_filter)
+
         try:
-            await update.message.reply_text(f"🔍 Ищу: {query}...")
-            results = self.assistant.search(query, top_k=5)
+            filter_info = ""
+            if block_filter:
+                filter_info += f" [блок: {block_filter}]"
+            if theme_filter:
+                filter_info += f" [тема: {theme_filter}]"
+
+            await update.message.reply_text(f"🔍 Ищу: {query}{filter_info}...")
+            results = self.assistant.search(query, top_k=5, filters=filters)
 
             if not results:
                 await update.message.reply_text("Ничего не найдено.")

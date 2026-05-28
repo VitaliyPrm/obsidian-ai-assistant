@@ -144,7 +144,7 @@ class TestTelegramAssistantBot:
         await bot.search(update, context)
 
         update.message.reply_text.assert_awaited_once_with(
-            "🔍 Укажи запрос: /search <текст>"
+            "🔍 Укажи запрос: /search <текст> [--block <блок>] [--theme <тема>]"
         )
 
     @pytest.mark.asyncio

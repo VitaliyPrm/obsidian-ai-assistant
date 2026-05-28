@@ -15,6 +15,27 @@ if TYPE_CHECKING:
 
 
 @dataclass
+class SearchFilters:
+    """Фильтры для расширенного поиска по памяти."""
+
+    block: str | None = None
+    theme: str | None = None
+    title_contains: str | None = None
+    content_contains: str | None = None
+
+    def is_empty(self) -> bool:
+        return all(
+            v is None
+            for v in (
+                self.block,
+                self.theme,
+                self.title_contains,
+                self.content_contains,
+            )
+        )
+
+
+@dataclass
 class MemoryEntry:
     block: str
     theme: str
@@ -116,7 +137,12 @@ class MemoryManager:
         self.sync()
         return note_path
 
-    def search(self, query: str, top_k: int = 5) -> list[MemoryEntry]:
+    def search(
+        self,
+        query: str,
+        top_k: int = 5,
+        filters: SearchFilters | None = None,
+    ) -> list[MemoryEntry]:
         if not self.index:
             self.build_index(force=True)
         query_vector = np.array(self.embeddings.embed([query])[0], dtype=float)
@@ -124,11 +150,30 @@ class MemoryManager:
         for entry in self.index:
             if entry.embedding is None:
                 continue
+            if filters and not self._matches_filters(entry, filters):
+                continue
             vector = np.array(entry.embedding, dtype=float)
             score = self._cosine_similarity(query_vector, vector)
             candidates.append((score, entry))
         candidates.sort(key=lambda item: item[0], reverse=True)
         return [entry for _, entry in candidates[:top_k]]
+
+    def _matches_filters(self, entry: MemoryEntry, filters: SearchFilters) -> bool:
+        if filters.block and filters.block.lower() != entry.block.lower():
+            return False
+        if filters.theme and filters.theme.lower() != entry.theme.lower():
+            return False
+        if (
+            filters.title_contains
+            and filters.title_contains.lower() not in entry.title.lower()
+        ):
+            return False
+        if (
+            filters.content_contains
+            and filters.content_contains.lower() not in entry.content.lower()
+        ):
+            return False
+        return True
 
     def list_blocks(self) -> dict[str, set[str]]:
         result: dict[str, set[str]] = {}
