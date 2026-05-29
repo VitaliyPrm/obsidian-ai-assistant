@@ -6,3 +6,22 @@ __pycache__/
 venv/
 .idea/
 .DS_Store
+
+# Bot logs
+bot_log.txt
+bot_stdout.txt
+bot_stderr.txt
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Cache
+.pytest_cache/
+.mypy_cache/
+
+# Demo data
+demo_vault/
+.obsidian/
+*.enc

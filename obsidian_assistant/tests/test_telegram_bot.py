@@ -1,15 +1,12 @@
 # -*- coding: utf-8 -*-
 """Tests for Telegram bot module."""
 
-import asyncio
-import logging
 import tempfile
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from telegram import Chat, Message, Update, User, Voice
-from telegram.ext import ContextTypes
+from telegram import Chat, Message, Update, Voice
 
 from obsidian_assistant.config import AppConfig
 from obsidian_assistant.telegram_bot import TelegramAssistantBot, create_bot

@@ -1,102 +1,132 @@
 # Obsidian AI Assistant
 
-Модульный помощник для личной работы с Obsidian-памятью и гибкими моделями.
+[![Tests](https://github.com/yourusername/obsidian-ai-assistant/actions/workflows/test.yml/badge.svg)](https://github.com/yourusername/obsidian-ai-assistant/actions/workflows/test.yml)
+[![Lint](https://github.com/yourusername/obsidian-ai-assistant/actions/workflows/lint.yml/badge.svg)](https://github.com/yourusername/obsidian-ai-assistant/actions/workflows/lint.yml)
+[![PyPI](https://img.shields.io/pypi/v/obsidian-assist)](https://pypi.org/project/obsidian-assist/)
+[![Python](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-## Что входит
+Модульный AI-помощник для работы с Obsidian-заметками: локальная транскрибация голоса, векторный поиск, Telegram-бот и CLI.
 
-- Обход и запись заметок в Obsidian-vault
-- Структура памяти: блоки → темы → записи
-- Плагинная модельная архитектура для разных LLM/embeddings
-- Шифрование локальной памяти
-- Автоматическая синхронизация и поиск
+## ✨ Возможности
 
-## Быстрый старт
+- 🎙️ **Локальная транскрибация** голосовых сообщений через faster-whisper (без OpenAI API)
+- 💬 **Telegram бот** с историей диалогов и контекстом
+- 🔍 **Векторный поиск** по заметкам с фильтрами по блокам и темам
+- 📝 **Автоматическое сохранение** заметок в Obsidian vault
+- 🔐 **Шифрование** локального индекса
+- 🐳 **Docker** поддержка для простого деплоя
 
-1. Установите зависимости:
+## 📦 Установка
 
 ```bash
-python -m pip install -r requirements.txt
+pip install obsidian-assist
 ```
 
-2. Скопируйте `.env.example` в `.env` и задайте путь к vault:
+Или из исходников:
 
 ```bash
-copy .env.example .env
+git clone https://github.com/yourusername/obsidian-ai-assistant.git
+cd obsidian-ai-assistant
+pip install -e ".[local]"
 ```
 
-3. Настройте `VAULT_PATH` на ваш Obsidian vault.
+## 🚀 Быстрый старт
 
-4. Запустите команду инициализации:
+1. Скопируйте конфигурацию:
 
 ```bash
-python -m obsidian_assistant.cli init --vault-path "C:\\Users\\123\\Path\\To\\Vault"
+cp .env.example .env
 ```
 
-5. Синхронизируйте память и запустите поиск:
+2. Отредактируйте `.env` — укажите `VAULT_PATH` и `TELEGRAM_TOKEN`.
+
+3. Инициализируйте vault:
 
 ```bash
-python -m obsidian_assistant.cli sync
-python -m obsidian_assistant.cli search "найди заметки по теме Python"
+obsidian-assist init --vault-path "./my_vault"
 ```
 
-## Telegram бот
-
-1. Установите `TELEGRAM_TOKEN` в `.env` и, при необходимости, `ALLOWED_TELEGRAM_CHAT_IDS`.
-2. Запустите бота:
+4. Синхронизируйте и ищите:
 
 ```bash
-python -m obsidian_assistant.cli telegram
-# или
-python -m obsidian_assistant telegram
+obsidian-assist sync
+obsidian-assist search "Python"
 ```
 
-3. Отправляйте текст или голосовые сообщения в Telegram.
-
-- Текст можно формировать с метаданными:
-  - `Block: Работа`
-  - `Theme: Идеи`
-  - `Title: План на неделю`
-- Голосовые заметки автоматически расшифровываются через **локальный Whisper** (faster-whisper). OpenAI ключ не требуется для транскрибации.
-
-## Архитектура
-
-- `obsidian_assistant/obsidian.py` — работа с vault и markdown-файлами
-- `obsidian_assistant/memory.py` — блоки, темы и индексация памяти
-- `obsidian_assistant/models.py` — адаптеры для моделей и эмбеддингов
-- `obsidian_assistant/crypto.py` — шифрование локальных данных
-- `obsidian_assistant/storage.py` — защищённое хранение индекса
-- `obsidian_assistant/cli.py` — пользовательский интерфейс
-
-## Принципы
-
-- Модульность: легко добавлять новые адаптеры моделей
-- Автоматизация: синхронизация памяти без ручной работы
-- Мультиязычность: поддержка русского, английского и других языков
-- Конфиденциальность: локальное хранение и шифрование
-
-## Тестирование
+5. Запустите Telegram бота:
 
 ```bash
-# Запуск тестов
+obsidian-assist telegram
+```
+
+## 🤖 Telegram бот
+
+Отправляйте текст или голосовые сообщения:
+
+- **Текст** → автоматически сохраняется в vault с метаданными
+- **Голос** → расшифровывается и сохраняется
+- **Команды**:
+  - `/start`, `/help` — справка
+  - `/status` — статус системы
+  - `/search <запрос>` — поиск по заметкам
+  - `/chat <вопрос>` — диалог с контекстом
+  - `/clear` — очистить историю диалога
+  - `/new` — создать новую заметку
+
+Метаданные в тексте:
+```
+Block: Работа
+Theme: Идеи
+Title: План на неделю
+```
+
+## 🐳 Docker
+
+```bash
+# Сборка и запуск
+docker-compose up --build
+
+# Только бот
+docker-compose up telegram-bot
+```
+
+## 🏗️ Архитектура
+
+| Модуль | Назначение |
+|--------|-----------|
+| `obsidian.py` | Работа с vault и markdown-файлами |
+| `memory.py` | Векторный индекс и поиск |
+| `models.py` | Адаптеры LLM и эмбеддингов |
+| `transcriber.py` | Локальная транскрибация audio |
+| `telegram_bot.py` | Telegram-бот |
+| `cli.py` | Командный интерфейс |
+| `crypto.py` | Шифрование данных |
+| `assistant.py` | Ядро ассистента |
+
+## 🧪 Разработка
+
+```bash
+# Установка dev-зависимостей
+pip install -e ".[dev]"
+
+# Pre-commit hooks
+pre-commit install
+
+# Тесты
 pytest obsidian_assistant/tests/ -v
 
-# Ручной тест транскрибации
-python obsidian_assistant/tests/test_transcribe_manual.py
+# Линтеры
+ruff check .
+mypy obsidian_assistant/
 ```
 
-## Конфигурация для тестов
+## 📄 Документация
 
-Для разработки используйте `.env.test` (локальный backend, tiny-модель Whisper, без шифрования):
+- [CONTRIBUTING.md](CONTRIBUTING.md) — как внести вклад
+- [CHANGELOG.md](CHANGELOG.md) — история изменений
+- [docs/](docs/) — расширенная документация
 
-```bash
-copy .env.test .env
-```
+## 📜 Лицензия
 
-## Дальше
-
-Если нужно, я могу добавить:
-
-- поддержку конкретных локальных LLM (Llama, GPT4All, Ollama)
-- интеграцию с Obsidian CLI/Hotkey
-- daemon/службу автоматического сбора
-- шаблоны заметок и метаданных
+MIT License — см. [LICENSE](LICENSE)

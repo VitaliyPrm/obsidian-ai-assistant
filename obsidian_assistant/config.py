@@ -12,23 +12,23 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).parent
 
 
-# Ищем .env файл: сначала в директории пакета, затем в родительских директориях
+# Ищем .env файл: сначала в CWD, затем в родительских директориях, потом в пакете
 def find_env_file() -> Path | None:
-    """Находит .env файл в директории пакета или родительских."""
-    # Проверяем в директории пакета
-    env_in_package = BASE_DIR / ".env"
-    if env_in_package.exists():
-        return env_in_package
+    """Находит .env файл в CWD, родительских директориях или в директории пакета."""
+    # Сначала проверяем текущую рабочую директорию
+    env_in_cwd = Path.cwd() / ".env"
+    if env_in_cwd.exists():
+        return env_in_cwd
 
-    # Проверяем в родительской директории
+    # Проверяем в родительской директории пакета
     env_in_parent = BASE_DIR.parent / ".env"
     if env_in_parent.exists():
         return env_in_parent
 
-    # Проверяем в текущей рабочей директории
-    env_in_cwd = Path.cwd() / ".env"
-    if env_in_cwd.exists():
-        return env_in_cwd
+    # Проверяем в директории пакета (последний приоритет)
+    env_in_package = BASE_DIR / ".env"
+    if env_in_package.exists():
+        return env_in_package
 
     return None
 

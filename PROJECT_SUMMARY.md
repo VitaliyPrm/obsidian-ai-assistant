@@ -246,11 +246,11 @@ python -m obsidian_assistant.cli transcribe audio.ogg
 - [x] **SearchAgent**: Расширенный поиск с фильтрами (`--block`, `--theme`)
 - [x] **BatchAgent**: Пакетная обработка аудио (`transcribe-batch` CLI)
 
-### Приоритет 3: Волна 5 (Деплой — параллельно)
-- [ ] **DockerAgent**: Docker контейнеризация
-- [ ] **PyPIAgent**: `pyproject.toml` для `obsidian-assist`
-- [ ] **DocsAgent**: Документация `docs/`, README, CHANGELOG
-- [ ] **CommunityAgent**: LICENSE (MIT), CONTRIBUTING.md
+### Приоритет 3: Волна 5 (Деплой)
+- [x] **DockerAgent**: Dockerfile + docker-compose.yml
+- [x] **PyPIAgent**: `pyproject.toml` обновлён для `obsidian-assist`
+- [x] **DocsAgent**: `docs/` с 8 файлами, README, CHANGELOG
+- [x] **CommunityAgent**: LICENSE (MIT), CONTRIBUTING.md
 
 ---
 
@@ -268,3 +268,45 @@ python -m obsidian_assistant.cli transcribe audio.ogg
 ---
 
 **Примечание:** Начинать новую сессию с чтения этого файла. Все изменения сохранены на диске. `pip install -e .` выполнен.
+
+---
+
+## 🎉 Статус: Волна 5 (Деплой) завершена
+
+**Созданные файлы:**
+- `Dockerfile` — Docker образ с Python 3.11 + FFmpeg
+- `docker-compose.yml` — два сервиса: assistant и telegram-bot
+- `LICENSE` — MIT License
+- `CONTRIBUTING.md` — руководство по вкладу в проект
+- `CHANGELOG.md` — история изменений v0.1.0 → v0.2.0
+- `docs/` — 8 файлов документации:
+  - `index.md` — обзор
+  - `installation.md` — установка
+  - `configuration.md` — конфигурация
+  - `telegram-bot.md` — Telegram бот
+  - `cli.md` — CLI команды
+  - `architecture.md` — архитектура
+  - `development.md` — разработка
+  - `docker.md` — Docker
+  - `faq.md` — FAQ
+
+**Обновленные файлы:**
+- `pyproject.toml` — версия 0.2.0, classifiers, license, keywords
+- `obsidian_assistant/__init__.py` — версия 0.2.0
+- `README.md` — полная переработка с бейджами, Docker, структурой
+
+**Качество кода:**
+- pytest: 140/140 тестов ✅
+- ruff: 0 ошибок ✅
+- mypy: 0 ошибок ✅
+
+**Готовность к публикации на PyPI:**
+- [x] pyproject.toml с метаданными
+- [x] LICENSE (MIT)
+- [x] README.md с описанием
+- [x] CHANGELOG.md
+- [ ] Зарегистрировать аккаунт на test.pypi.org / pypi.org
+- [ ] Установить twine: `pip install twine`
+- [ ] Сборка: `python -m build`
+- [ ] Тест-деплой: `twine upload --repository testpypi dist/*`
+- [ ] Деплой: `twine upload dist/*`

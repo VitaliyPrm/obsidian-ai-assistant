@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 """Tests for storage module."""
 
-from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
@@ -27,7 +26,7 @@ class TestEncryptedMemoryStore:
 
     def test_init_creates_parent(self, mock_cipher, temp_path):
         """Test that init creates parent directories."""
-        store = EncryptedMemoryStore(temp_path, mock_cipher)
+        EncryptedMemoryStore(temp_path, mock_cipher)
         assert temp_path.parent.exists()
 
     def test_save_encrites_data(self, mock_cipher, temp_path):

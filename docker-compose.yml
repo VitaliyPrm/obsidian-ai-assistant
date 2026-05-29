@@ -1,0 +1,34 @@
+# Docker Compose для Obsidian AI Assistant
+version: '3.8'
+
+services:
+  assistant:
+    build: .
+    container_name: obsidian-assistant
+    volumes:
+      # Монтирование локального vault в контейнер
+      - ./vault:/data/vault
+      # Сохранение логов бота
+      - ./logs:/app/logs
+    environment:
+      - VAULT_PATH=/data/vault
+      # Переопределите переменные из .env при необходимости
+      # - TELEGRAM_TOKEN=your_token_here
+    env_file:
+      - .env
+    stdin_open: true
+    tty: true
+
+  # Опционально: Telegram бот в отдельном контейнере
+  telegram-bot:
+    build: .
+    container_name: obsidian-assistant-bot
+    volumes:
+      - ./vault:/data/vault
+      - ./logs:/app/logs
+    environment:
+      - VAULT_PATH=/data/vault
+    env_file:
+      - .env
+    command: telegram
+    restart: unless-stopped

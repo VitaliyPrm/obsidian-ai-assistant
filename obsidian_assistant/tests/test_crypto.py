@@ -2,8 +2,6 @@
 """Tests for crypto module."""
 
 import base64
-import hashlib
-from pathlib import Path
 
 import pytest
 

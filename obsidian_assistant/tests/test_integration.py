@@ -2,7 +2,6 @@
 """Integration tests for ObsidianAssist - testing full workflows."""
 
 import json
-import logging
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 

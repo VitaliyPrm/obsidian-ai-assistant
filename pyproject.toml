@@ -1,9 +1,24 @@
 [project]
-name = "obsidian-ai-assistant"
-version = "0.1.0"
+name = "obsidian-assist"
+version = "0.2.0"
 description = "Modular AI assistant with Obsidian memory integration and local Whisper transcription."
 readme = "README.md"
+license = {text = "MIT"}
 requires-python = ">=3.11"
+keywords = ["obsidian", "assistant", "ai", "telegram", "whisper", "notes", "memory"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: End Users/Desktop",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Utilities",
+  "Topic :: Communications :: Chat",
+]
 dependencies = [
   "typer>=0.9.0",
   "python-dotenv>=1.0.0",
@@ -29,8 +44,6 @@ dev = [
   "mypy>=1.0.0",
   "pre-commit>=3.0.0",
 ]
-
-dynamic = ["typer"]
 
 [tool.setuptools]
 packages = ["obsidian_assistant"]

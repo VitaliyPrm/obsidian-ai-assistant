@@ -31,8 +31,9 @@ class OpenAIEmbeddingAdapter(EmbeddingAdapter):
         self.model_name = model_name
 
     def embed(self, texts: Sequence[str]) -> list[list[float]]:
-        response = openai.Embedding.create(model=self.model_name, input=list(texts))  # type: ignore
-        return [item["embedding"] for item in response["data"]]
+        client = openai.OpenAI()  # type: ignore
+        response = client.embeddings.create(model=self.model_name, input=list(texts))
+        return [item.embedding for item in response.data]
 
 
 class LocalEmbeddingAdapter(EmbeddingAdapter):
@@ -63,12 +64,13 @@ class OpenAITextModelAdapter(TextModelAdapter):
         self.model_name = model_name
 
     def generate(self, prompt: str, **kwargs: object) -> str:
-        response = openai.ChatCompletion.create(  # type: ignore
+        client = openai.OpenAI()  # type: ignore
+        response = client.chat.completions.create(  # type: ignore
             model=self.model_name,
             messages=[{"role": "user", "content": prompt}],
             **kwargs,
         )
-        return response["choices"][0]["message"]["content"].strip()
+        return response.choices[0].message.content.strip()
 
 
 class LocalTextModelAdapter(TextModelAdapter):
